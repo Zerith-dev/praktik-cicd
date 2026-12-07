@@ -1,0 +1,61 @@
+name: CI Praktik CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test Python (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositori
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependensi
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Jalankan unit test
+        run: pytest -v
+
+  build-docker:
+    name: Build dan Run (Docker)
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout repositori
+        uses: actions/checkout@v4
+
+      - name: Versi Docker
+        run: docker --version
+
+      - name: Build image dengan Docker
+        run: docker build -t praktik-cicd:docker .
+
+      - name: Jalankan container dengan Docker
+        run: docker run --rm praktik-cicd:docker
+
+  build-podman:
+    name: Build dan Run (Podman)
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout repositori
+        uses: actions/checkout@v4
+
+      - name: Versi Podman
+        run: podman --version
+
+      - name: Build image dengan Podman
+        run: podman build -t praktik-cicd:podman .
+
+      - name: Jalankan container dengan Podman
+        run: podman run --rm praktik-cicd:podman
